@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getToolBySlug, getAllTools } from '@/registry/tool-registry';
 import AdBanner from '@/components/monetization/AdBanner';
 import SeoArticle from '@/components/shared/SeoArticle';
+import RecordRecent from '@/components/shared/RecordRecent';
 import JsonFormatterView from '@/tools/json-formatter/JsonFormatterView';
 import ImageCompressorView from '@/tools/image-compressor/ImageCompressorView';
 import PdfMergerView from '@/tools/pdf-merger/PdfMergerView';
@@ -14,7 +15,18 @@ import MarkdownPreviewerView from '@/tools/markdown-previewer/MarkdownPreviewerV
 import JwtDecoderView from '@/tools/jwt-decoder/JwtDecoderView';
 import Base64CodecView from '@/tools/base64-codec/Base64CodecView';
 import CryptoGeneratorView from '@/tools/crypto-generator/CryptoGeneratorView';
-import { ChevronRight, Cpu, ShieldCheck, Sparkles, ArrowUpRight } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Sparkles, ArrowUpRight } from 'lucide-react';
+
+export async function generateMetadata({ params }: { params: Promise<{ toolSlug: string }> }) {
+  const { toolSlug } = await params;
+  const tool = getToolBySlug(toolSlug);
+  if (!tool) return {};
+  return {
+    title: `${tool.seo.title} | LocalForge`,
+    description: tool.seo.description,
+    keywords: tool.seo.keywords,
+  };
+}
 
 export async function generateStaticParams() {
   return getAllTools().map((tool) => ({ toolSlug: tool.slug }));
@@ -57,6 +69,7 @@ export default async function ToolPage({ params }: { params: Promise<{ toolSlug:
   return (
     <main className="py-8 sm:py-10 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
+        <RecordRecent slug={tool.slug} />
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800/80">
           <nav className="flex items-center gap-2 text-xs text-slate-400">
             <Link href="/" className="hover:text-white transition-colors">

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Copy, Check } from 'lucide-react';
+import { generatePassword } from '@/lib/tools';
 
 export default function CryptoGeneratorView() {
   const [length, setLength] = useState(24);
@@ -9,17 +10,14 @@ export default function CryptoGeneratorView() {
   const [uuid, setUuid] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const generate = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=';
-    const array = new Uint32Array(length);
-    window.crypto.getRandomValues(array);
-    setPassword(Array.from(array, (x) => chars[x % chars.length]).join(''));
+  const generate = useCallback(() => {
+    setPassword(generatePassword(length));
     setUuid(window.crypto.randomUUID());
-  };
+  }, [length]);
 
   useEffect(() => {
     generate();
-  }, [length]);
+  }, [generate]);
 
   const copyText = (val: string) => {
     navigator.clipboard.writeText(val);

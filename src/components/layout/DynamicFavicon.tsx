@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 export default function DynamicFavicon({ isProcessing = false }: { isProcessing?: boolean }) {
   useEffect(() => {
@@ -34,11 +34,15 @@ export default function DynamicFavicon({ isProcessing = false }: { isProcessing?
       ctx.closePath();
       ctx.fill();
 
-      let link: HTMLLinkElement = document.querySelector("link[rel*='icon']") || document.createElement('link');
-      link.type = 'image/x-icon';
-      link.rel = 'shortcut icon';
-      link.href = canvas.toDataURL('image/x-icon');
-      document.getElementsByTagName('head')[0].appendChild(link);
+      let link = document.querySelector<HTMLLinkElement>("link[data-localforge-favicon]");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/png';
+        link.dataset.localforgeFavicon = 'true';
+        document.head.appendChild(link);
+      }
+      link.href = canvas.toDataURL('image/png');
     };
 
     draw(isProcessing);

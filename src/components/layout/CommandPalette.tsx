@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAllTools } from '@/registry/tool-registry';
 import { Search, Command, ArrowRight, X } from 'lucide-react';
+import { recordRecentTool } from '@/components/shared/RecordRecent';
 
 export default function CommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
   const tools = getAllTools();
 
@@ -31,11 +33,18 @@ export default function CommandPalette() {
       t.category.toLowerCase().includes(query.toLowerCase())
   );
 
+  const openTool = (slug: string) => {
+    recordRecentTool(slug);
+    setIsOpen(false);
+    setQuery('');
+    router.push(`/tools/${slug}`);
+  };
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start justify-center pt-20 px-4 animate-fade-in">
-      <div className="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start justify-center pt-20 px-4" onClick={() => setIsOpen(false)} role="dialog" aria-modal="true" aria-label="Search utilities">
+      <div className="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         {/* Search Header */}
         <div className="flex items-center px-4 py-3 border-b border-slate-800 gap-3">
           <Search className="w-4 h-4 text-slate-400" />
@@ -43,7 +52,12 @@ export default function CommandPalette() {
             autoFocus
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIndex((i) => Math.min(i + 1, filtered.length - 1)); }
+              else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIndex((i) => Math.max(i - 1, 0)); }
+              else if (e.key === 'Enter' && filtered[activeIndex]) openTool(filtered[activeIndex].slug);
+            }}
             placeholder="Type a tool name or category (e.g. 'json', 'pdf', 'jwt')..."
             className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
           />
@@ -57,14 +71,12 @@ export default function CommandPalette() {
           {filtered.length === 0 ? (
             <div className="text-center py-8 text-xs text-slate-500">No tools found matching &ldquo;{query}&rdquo;</div>
           ) : (
-            filtered.map((tool) => (
+            filtered.map((tool, index) => (
               <button
                 key={tool.slug}
-                onClick={() => {
-                  setIsOpen(false);
-                  router.push(`/tools/${tool.slug}`);
-                }}
-                className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-indigo-600/15 hover:text-indigo-300 text-slate-300 text-xs flex items-center justify-between group transition-colors"
+                onClick={() => openTool(tool.slug)}
+                onMouseEnter={() => setActiveIndex(index)}
+                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-slate-300 text-xs flex items-center justify-between group transition-colors ${index === activeIndex ? 'bg-indigo-600/15 text-indigo-300' : 'hover:bg-indigo-600/15'}`}
               >
                 <div>
                   <div className="font-semibold text-white group-hover:text-indigo-300">{tool.name}</div>

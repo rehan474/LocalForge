@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ArrowRightLeft, Copy, Check } from 'lucide-react';
+import { decodeBase64Utf8, encodeBase64Utf8 } from '@/lib/tools';
 
 export default function Base64CodecView() {
   const [mode, setMode] = useState<'encode' | 'decode'>('encode');
@@ -11,9 +12,7 @@ export default function Base64CodecView() {
   const output = React.useMemo(() => {
     if (!input) return '';
     try {
-      return mode === 'encode'
-        ? btoa(unescape(encodeURIComponent(input)))
-        : decodeURIComponent(escape(atob(input.trim())));
+      return mode === 'encode' ? encodeBase64Utf8(input) : decodeBase64Utf8(input);
     } catch {
       return 'Error: Invalid Base64 input string.';
     }

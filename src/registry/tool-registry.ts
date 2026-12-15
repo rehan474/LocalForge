@@ -20,7 +20,7 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
   'image-compressor': {
     slug: 'image-compressor',
     name: 'Local Image Compressor',
-    shortDescription: 'Shrink PNG, JPG, and WebP images up to 80% offline using Web Workers.',
+    shortDescription: 'Shrink PNG, JPG, and WebP images offline using Web Workers — never returns a larger file.',
     category: 'media',
     iconName: 'ImageDown',
     isNew: true,
@@ -41,7 +41,7 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
     category: 'pdf',
     iconName: 'FileStack',
     isNew: true,
-    runsInWorker: true,
+    runsInWorker: false,
     seo: {
       title: 'Merge PDF Files Locally in Browser - 100% Private & Free',
       description: 'Combine multiple sensitive PDFs directly in your browser.',
@@ -63,7 +63,7 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
       title: 'Free PDF to Word Converter - 100% Client-Side .docx Export',
       description: 'Convert PDF files to editable Word documents instantly without uploading sensitive files to cloud servers.',
       keywords: ['pdf to word', 'convert pdf to docx'],
-      howItWorks: ['Upload your PDF document.', 'Browser extracts page streams and structures .docx markup.'],
+      howItWorks: ['Upload your PDF document.', 'Browser extracts the text layer page by page.', 'Download an editable .docx (layout/images are not preserved).'],
       whyLocal: 'Contracts and resumes converted on third-party cloud servers expose your confidential data.',
       faqs: [{ question: 'Are files stored anywhere?', answer: 'No storage occurs; conversion happens purely in temporary RAM.' }]
     }
@@ -80,7 +80,7 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
       title: 'Word to PDF Converter - Secure In-Browser Compilation',
       description: 'Transform .docx documents into formatted PDF files instantly without external cloud tools.',
       keywords: ['word to pdf', 'docx to pdf converter'],
-      howItWorks: ['Select your .docx file.', 'Browser compiles document into PDF byte streams.'],
+      howItWorks: ['Select your .docx file.', 'Browser reads its paragraphs and renders a clean multi-page PDF.'],
       whyLocal: 'Keep your proprietary documents off remote backend conversion clusters.',
       faqs: [{ question: 'Is formatting preserved?', answer: 'Standard text blocks compile cleanly into client-side PDF.' }]
     }
