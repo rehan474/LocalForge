@@ -1,78 +1,64 @@
 # ⚡ LocalForge — Zero-Server Privacy Utility Suite
 
 [![LocalForge CI](https://github.com/rehan474/LocalForge/actions/workflows/ci.yml/badge.svg)](https://github.com/rehan474/LocalForge/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**LocalForge** is a privacy-first suite of media, PDF, developer, and security utilities that executes **100% client-side** inside the browser using **Web Workers** and **WebAssembly**.
+**LocalForge** is a privacy-first suite of media, PDF, developer and security
+utilities that runs **100% client-side** in the browser using **Web Workers**
+and **WebAssembly**. Your files never leave your device — no uploads, no
+server processing, works offline as a PWA.
 
----
+**Live demo:** https://local-forge-lake.vercel.app
 
-## ✨ 10 Core Client-Side Utilities
+## ✨ 10 core client-side utilities
+
 1. **JSON Formatter & Validator**
-2. **Bulk Image Compressor (Web Workers)**
-3. **Private PDF Merger (`pdf-lib`)**
-4. **PDF to Word Converter (.docx)**
+2. **Bulk Image Compressor** (Web Workers)
+3. **Private PDF Merger** (`pdf-lib`)
+4. **PDF to Word Converter** (.docx)
 5. **Word to PDF Compiler**
-6. **QR Code Studio (SVG export)**
+6. **QR Code Studio** (SVG export)
 7. **Markdown Live Previewer**
 8. **Offline JWT Debugger**
 9. **UTF-8 Base64 Codec**
 10. **WebCrypto Password & UUID Generator**
 
----
-
-## 🚀 Quick Start
+## 🚀 Quick start
 
 ```bash
 npm install
-npm run dev
+npm run dev     # http://localhost:3000
+```
 
-# 1. Cleanly write the correct QR Code Studio component file
-cat << 'EOF' > src/tools/qr-generator/QrGeneratorView.tsx
-'use client';
+Other scripts:
 
-import React, { useState } from 'react';
-import { QrCode, Download, Sparkles, Copy, Check } from 'lucide-react';
+```bash
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # lint the codebase
+```
 
-export default function QrGeneratorView() {
-  const [text, setText] = useState('https://github.com/rehan474/LocalForge');
-  const [copied, setCopied] = useState(false);
+## 🛠 Stack
 
-  const qrSvgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(text)}&format=svg`;
+- **Next.js 15** + **React 19** + **TypeScript**
+- **Tailwind CSS 4**
+- **pdf-lib**, **browser-image-compression**, **JSZip**, **Lucide** icons
+- Web Workers / WebAssembly for heavy client-side processing
 
-  return (
-    <div className="space-y-6">
-      <div className="grid md:grid-cols-2 gap-6 items-center">
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-              QR Code Content (URL or Text)
-            </label>
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="w-full h-32 p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono focus:outline-none focus:border-indigo-500"
-              placeholder="Enter link or text..."
-            />
-          </div>
-          <p className="text-xs text-slate-500">
-            Generated securely in browser memory. Scan with any phone camera instantly.
-          </p>
-        </div>
+## 🔒 Privacy model
 
-        <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
-          <div className="w-48 h-48 bg-white p-3 rounded-xl flex items-center justify-center shadow-lg">
-            <img src={qrSvgUrl} alt="QR Code" className="w-full h-full object-contain" />
-          </div>
-          <a
-            href={qrSvgUrl}
-            download="localforge-qrcode.svg"
-            className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20"
-          >
-            <Download className="w-4 h-4" /> Download QR Code (SVG)
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
+Tools are designed to process data locally in browser memory. Nothing you
+open in LocalForge is uploaded for processing, which makes it safe for
+sensitive documents, tokens and images — and usable fully offline once loaded.
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature ideas are
+welcome via GitHub Issues.
+
+## Author
+
+**Mohammad Rehan** — full-stack developer.
+[GitHub](https://github.com/rehan474) · [LinkedIn](https://www.linkedin.com/in/mdrehan474)
+
+MIT licensed — see [LICENSE](LICENSE).
