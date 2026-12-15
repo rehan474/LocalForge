@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { savedPercent as calcSavedPercent } from '@/lib/tools';
 import imageCompression from 'browser-image-compression';
 import { Upload, Download, Loader2, Sparkles, Image as ImageIcon, CheckCircle, RotateCcw } from 'lucide-react';
 
@@ -11,15 +12,21 @@ export default function ImageCompressorView() {
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const urlsRef = useRef<string[]>([]);
+
+  const trackUrl = (url: string) => { urlsRef.current.push(url); return url; };
+  useEffect(() => () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u)), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      alert('Please select a valid image file (PNG, JPG, WebP)');
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError('Please select a PNG, JPG or WebP image.');
       return;
     }
+    setError(null);
     setOriginalFile(file);
-    setOriginalUrl(URL.createObjectURL(file));
+    setOriginalUrl(trackUrl(URL.createObjectURL(file)));
     setLoading(true);
     setCompressedUrl(null);
     setCompressedSize(null);
@@ -30,28 +37,45 @@ export default function ImageCompressorView() {
         maxWidthOrHeight: 1920,
         useWebWorker: true,
       });
-      setCompressedSize(compressed.size);
-      setCompressedUrl(URL.createObjectURL(compressed));
-    } catch (err) {
-      console.error(err);
-      alert('Error compressing image in worker.');
+      // Never hand back a larger file than the user gave us.
+      const best = compressed.size < file.size ? compressed : file;
+      setCompressedSize(best.size);
+      setCompressedUrl(trackUrl(URL.createObjectURL(best)));
+    } catch {
+      setError('Compression failed for this image. Try a different file.');
     } finally {
       setLoading(false);
     }
   };
 
-  // Load a built-in sample test image so users don't need a local file
+  // Generate a sample image locally on a canvas — no network fetch.
   const loadSampleImage = async () => {
     setLoading(true);
     try {
-      // Fetch a reliable placeholder image blob
-      const res = await fetch('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop');
-      const blob = await res.blob();
-      const file = new File([blob], 'localforge-sample-artwork.jpg', { type: 'image/jpeg' });
-      await processFile(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 1000;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, '#312e81');
+      gradient.addColorStop(0.55, '#0f172a');
+      gradient.addColorStop(1, '#065f46');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < 9000; i += 1) {
+        ctx.fillStyle = `hsla(${Math.random() * 360}, 80%, 65%, 0.5)`;
+        ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 3, 3);
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 72px sans-serif';
+      ctx.fillText('LocalForge sample', 80, 140);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Sample generation failed');
+      await processFile(new File([blob], 'localforge-sample.png', { type: 'image/png' }));
     } catch {
       setLoading(false);
-      alert('Could not fetch sample image.');
+      setError('Could not generate the sample image in this browser.');
     }
   };
 
@@ -69,13 +93,13 @@ export default function ImageCompressorView() {
     setCompressedSize(null);
   };
 
-  const savedPercent =
-    originalFile && compressedSize
-      ? Math.max(0, Math.round((1 - compressedSize / originalFile.size) * 100))
-      : 0;
+  const savedPercent = originalFile && compressedSize ? calcSavedPercent(originalFile.size, compressedSize) : 0;
 
   return (
     <div className="space-y-6">
+      {error && (
+        <div role="alert" className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">{error}</div>
+      )}
       {!originalFile ? (
         <div className="space-y-4">
           <div
@@ -93,11 +117,11 @@ export default function ImageCompressorView() {
               <Upload className="w-6 h-6 animate-bounce" />
             </div>
             <span className="text-sm font-semibold text-white">Drag & drop your image here, or browse</span>
-            <span className="text-xs text-slate-400 mt-1.5">Supports PNG, JPG, WebP up to 50MB (Processed 100% locally)</span>
+            <span className="text-xs text-slate-400 mt-1.5">Supports PNG, JPG, WebP (processed 100% locally in a Web Worker)</span>
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               onChange={(e) => e.target.files?.[0] && processFile(e.target.files[0])}
               className="hidden"
             />
@@ -147,7 +171,9 @@ export default function ImageCompressorView() {
                   </div>
                   {originalUrl && (
                     <div className="aspect-video rounded-lg overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
-                      <img src={originalUrl} alt="Original" className="max-h-44 object-contain" />
+                      {/* Blob URL preview: next/image cannot optimise local object URLs. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={originalUrl} alt="Original" className="max-h-44 object-contain" />
                     </div>
                   )}
                 </div>
@@ -166,7 +192,8 @@ export default function ImageCompressorView() {
                   </div>
                   {compressedUrl && (
                     <div className="aspect-video rounded-lg overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
-                      <img src={compressedUrl} alt="Compressed" className="max-h-44 object-contain" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={compressedUrl} alt="Compressed" className="max-h-44 object-contain" />
                     </div>
                   )}
                 </div>

@@ -1,24 +1,30 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { mergePdfBytes } from '@/lib/tools';
 import { PDFDocument } from 'pdf-lib';
-import { FilePlus2, Download, Trash2, Sparkles, Loader2, FileText, CheckCircle2 } from 'lucide-react';
+import { FilePlus2, Trash2, Sparkles, Loader2, FileText, CheckCircle2 } from 'lucide-react';
 
 export default function PdfMergerView() {
   const [files, setFiles] = useState<File[]>([]);
   const [mergedUrl, setMergedUrl] = useState<string | null>(null);
   const [merging, setMerging] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const mergedUrlRef = useRef<string | null>(null);
+  useEffect(() => () => { if (mergedUrlRef.current) URL.revokeObjectURL(mergedUrlRef.current); }, []);
+  const setMerged = (url: string | null) => { if (mergedUrlRef.current) URL.revokeObjectURL(mergedUrlRef.current); mergedUrlRef.current = url; setMergedUrl(url); };
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const addFiles = (newFiles: File[]) => {
     const pdfs = newFiles.filter((f) => f.type === 'application/pdf');
     if (pdfs.length === 0) {
-      alert('Please upload valid PDF files.');
+      setError('Please upload valid PDF files.');
       return;
     }
+    setError(null);
     setFiles((prev) => [...prev, ...pdfs]);
-    setMergedUrl(null);
+    setMerged(null);
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -45,7 +51,7 @@ export default function PdfMergerView() {
       const file2 = new File([bytes2 as unknown as BlobPart], 'LocalForge-Part-2.pdf', { type: 'application/pdf' });
 
       setFiles([file1, file2]);
-      setMergedUrl(null);
+      setMerged(null);
     } catch (err) {
       console.error(err);
     } finally {
@@ -56,20 +62,14 @@ export default function PdfMergerView() {
   const mergePdfs = async () => {
     if (files.length < 2) return;
     setMerging(true);
+    setError(null);
     try {
-      const mergedPdf = await PDFDocument.create();
-      for (const file of files) {
-        const bytes = await file.arrayBuffer();
-        const pdf = await PDFDocument.load(bytes);
-        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-        copiedPages.forEach((page) => mergedPdf.addPage(page));
-      }
-      const mergedBytes = await mergedPdf.save();
+      const inputs = await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer())));
+      const mergedBytes = await mergePdfBytes(inputs);
       const blob = new Blob([mergedBytes as unknown as BlobPart], { type: 'application/pdf' });
-      setMergedUrl(URL.createObjectURL(blob));
-    } catch (err) {
-      console.error(err);
-      alert('Error merging PDFs.');
+      setMerged(URL.createObjectURL(blob));
+    } catch {
+      setError('Could not merge these PDFs — one may be corrupted or password-protected.');
     } finally {
       setMerging(false);
     }
@@ -77,11 +77,14 @@ export default function PdfMergerView() {
 
   const removeFile = (index: number) => {
     setFiles(files.filter((_, i) => i !== index));
-    setMergedUrl(null);
+    setMerged(null);
   };
 
   return (
     <div className="space-y-6">
+      {error && (
+        <div role="alert" className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">{error}</div>
+      )}
       <div
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}

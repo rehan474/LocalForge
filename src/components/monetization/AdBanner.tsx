@@ -18,8 +18,8 @@ export default function AdBanner({ slotId, format = 'horizontal', className = ''
   useEffect(() => {
     if (!enableAds) return;
     try {
-      // @ts-ignore
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      const w = window as unknown as { adsbygoogle?: unknown[] };
+      (w.adsbygoogle = w.adsbygoogle || []).push({});
     } catch {
       setAdBlocked(true);
     }

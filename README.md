@@ -13,11 +13,11 @@ server processing, works offline as a PWA.
 ## ✨ 10 core client-side utilities
 
 1. **JSON Formatter & Validator**
-2. **Bulk Image Compressor** (Web Workers)
+2. **Image Compressor** (Web Worker; never returns a larger file)
 3. **Private PDF Merger** (`pdf-lib`)
-4. **PDF to Word Converter** (.docx)
-5. **Word to PDF Compiler**
-6. **QR Code Studio** (SVG export)
+4. **PDF to Word Converter** (extracts the PDF text layer into an editable .docx; layout/images not preserved)
+5. **Word to PDF Converter** (renders .docx paragraphs into a clean multi-page PDF)
+6. **QR Code Studio** (generated locally — SVG + PNG export, no QR API)
 7. **Markdown Live Previewer**
 8. **Offline JWT Debugger**
 9. **UTF-8 Base64 Codec**
@@ -33,23 +33,34 @@ npm run dev     # http://localhost:3000
 Other scripts:
 
 ```bash
-npm run build   # production build
-npm run start   # serve the production build
-npm run lint    # lint the codebase
+npm run build      # production build
+npm run start      # serve the production build
+npm run lint       # ESLint (flat config)
+npm run typecheck  # tsc --noEmit
+npm test           # node:test suite for the tool logic in src/lib
 ```
 
 ## 🛠 Stack
 
 - **Next.js 15** + **React 19** + **TypeScript**
 - **Tailwind CSS 4**
-- **pdf-lib**, **browser-image-compression**, **JSZip**, **Lucide** icons
+- **pdf-lib**, **browser-image-compression**, **JSZip**, **qrcode**, **Lucide** icons
 - Web Workers / WebAssembly for heavy client-side processing
+
+## Dashboard
+
+Dark command-centre home with category filters, search, **favourites** and
+**recently used** tools (stored only in your browser's `localStorage`), and a
+**Cmd/Ctrl + K** command palette with arrow-key navigation.
 
 ## 🔒 Privacy model
 
-Tools are designed to process data locally in browser memory. Nothing you
-open in LocalForge is uploaded for processing, which makes it safe for
-sensitive documents, tokens and images — and usable fully offline once loaded.
+Every tool processes data locally in browser memory — including QR codes,
+which are generated on-device rather than via a third-party QR API. Nothing
+you open in LocalForge is uploaded for processing, which makes it safe for
+sensitive documents, tokens and images. (Optional AdSense, if enabled by the
+site owner via environment variables, loads Google's ad script like any other
+website; tool inputs are never sent to it.)
 
 ## 🤝 Contributing
 

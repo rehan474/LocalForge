@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { KeyRound, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { decodeJwt } from '@/lib/tools';
 
 const SAMPLE_JWT =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkxvY2FsRm9yZ2UgRGV2IiwiaWF0IjoxNzMwMDAwMDAwLCJleHAiOjE5OTk5OTk5OTl9.signature_placeholder';
@@ -11,16 +12,9 @@ export default function JwtDecoderView() {
 
   const decoded = useMemo(() => {
     try {
-      const parts = token.trim().split('.');
-      if (parts.length !== 3) return { error: 'JWT must have 3 dot-separated parts (Header.Payload.Signature)' };
-      const decodePart = (str: string) =>
-        JSON.parse(decodeURIComponent(atob(str.replace(/-/g, '+').replace(/_/g, '/')).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-      const header = decodePart(parts[0]);
-      const payload = decodePart(parts[1]);
-      const isExpired = payload.exp ? Date.now() >= payload.exp * 1000 : false;
-      return { header, payload, isExpired, error: null };
-    } catch {
-      return { error: 'Invalid Base64URL encoding or malformed JSON inside token.' };
+      return { ...decodeJwt(token), error: null as string | null };
+    } catch (err) {
+      return { header: null, payload: null, isExpired: false, error: err instanceof Error ? err.message : 'Invalid token.' };
     }
   }, [token]);
 
@@ -56,7 +50,7 @@ export default function JwtDecoderView() {
               <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
                 Payload (Claims & Data)
               </span>
-              {decoded.payload?.exp && (
+              {typeof decoded.payload?.exp === 'number' && (
                 <span className={`text-[11px] px-2 py-0.5 rounded flex items-center gap-1 ${decoded.isExpired ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
                   <CheckCircle2 className="w-3 h-3" />
                   {decoded.isExpired ? 'Token Expired' : 'Active Token'}

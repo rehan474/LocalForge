@@ -15,7 +15,7 @@ export default function SeoArticle({ tool }: { tool: ToolDefinition }) {
 
   return (
     <article className="mt-12 border-t border-slate-200 dark:border-slate-800 pt-10 text-slate-700 dark:text-slate-300 space-y-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
       <section className="grid md:grid-cols-2 gap-6">
         <div className="p-6 rounded-xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-4">

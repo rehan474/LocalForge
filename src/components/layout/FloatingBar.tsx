@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Command, Sparkles, Shield, Zap } from 'lucide-react';
+import { Command, Sparkles, Shield } from 'lucide-react';
 
 export default function FloatingBar() {
   const [scrolled, setScrolled] = useState(false);

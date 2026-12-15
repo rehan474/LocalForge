@@ -2,12 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Hammer, Github, ShieldCheck, Sparkles, Command, Menu, X } from 'lucide-react';
+import { Hammer, Github, Command, Menu, X } from 'lucide-react';
 import CommandPalette from './CommandPalette';
 
 export default function Navbar() {
-  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -23,7 +21,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-base tracking-tight text-white">LocalForge</span>
                   <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                    v1.0
+                    v1.1
                   </span>
                 </div>
               </div>
